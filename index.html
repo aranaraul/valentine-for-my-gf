@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Pwede ba kitang maging valentine?</title>
+    <!-- Font & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #1e1a2f, #0c0b16);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            -webkit-tap-highlight-color: transparent;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* INTRO LETTER TRANSITION */
+        .intro-screen {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 20% 30%, #1e1a2f, #0c0b16);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .envelope {
+            width: 280px;
+            height: 180px;
+            background: #2a1c2f;
+            position: relative;
+            border-radius: 8px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .flap {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #3a2442;
+            transform-origin: top;
+            transition: transform 0.8s ease;
+            clip-path: polygon(0 0, 50% 60%, 100% 0);
+            z-index: 3;
+        }
+
+        .letter-paper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: #fce4ec;
+            color: #4a1e2a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            text-align: center;
+            transform: translateY(100%);
+            transition: transform 0.8s ease;
+            z-index: 2;
+        }
+
+        .envelope.open .flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope.open .letter-paper {
+            transform: translateY(0);
+        }
+
+        .intro-text {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        /* Floating Hearts Animation */
+        .floating-heart {
+            position: fixed;
+            font-size: 24px;
+            user-select: none;
+            pointer-events: none;
+            z-index: 5;
+            opacity: 0.7;
+            animation: floatUp 10s linear infinite;
+            color: #ffb7c5;
+            text-shadow: 0 0 8px rgba(255, 120, 160, 0.8);
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) scale(0.6); opacity: 0.8; }
+            100% { transform: translateY(-20vh) scale(1.3); opacity: 0; }
+        }
+
+        /* Confetti animation */
+        @keyframes confFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(300px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Glassmorphism Night Theme */
+        .phone-frame {
+            max-width: 440px;
+            width: 100%;
+            background: rgba(25, 20, 35, 0.6);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 56px 56px 40px 40px;
+            box-shadow: 0 25px 40px -8px rgba(0,0,0,0.7), 0 0 0 2px rgba(255, 200, 220, 0.1);
+            padding: 26px 22px 32px;
+            border: 1px solid rgba(255, 220, 240, 0.2);
+            position: relative;
+            z-index: 20;
+            overflow: hidden;
+        }
+
+        .pages-container {
+            position: relative;
+            width: 100%;
+            min-height: 500px;
+        }
+
+        /* SMOOTH PAGE TRANSITION */
+        .page {
+            position: absolute;
+            width: 100%;
+            opacity: 0;
+            transform: translateX(40px);
+            transition: all 0.5s cubic-bezier(0.2, 0.9, 0.3, 1);
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page.active {
+            opacity: 1;
+            transform: translateX(0);
+            pointer-events: auto;
+            position: relative;
+        }
+
+        /* ---------- PAGE 1 : Proposal with moving NO (click-based) ---------- */
+        .question-big {
+            font-size: 34px;
+            font-weight: 700;
+            color: #ffe2ec;
+            text-align: center;
+            margin: 20px 0 20px;
+            line-height: 1.3;
+            text-shadow: 0 0 12px #ff9eb5, 0 0 30px #ff4d6d;
+            letter-spacing: 1px;
+        }
+
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0 20px;
+            position: relative;
+            min-height: 140px;
+            width: 100%;
+        }
+
+        .btn {
+            border: none;
+            background: rgba(255, 110, 140, 0.9);
+            border-radius: 80px;
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: 1.8px;
+            box-shadow: 0 10px 0 #6a1e2c, 0 10px 28px rgba(255, 80, 120, 0.5);
+            transition: all 0.12s ease;
+            cursor: pointer;
+            font-family: 'Quicksand', sans-serif;
+            border: 1.5px solid rgba(255, 255, 255, 0.7);
+            flex-shrink: 0;
+            backdrop-filter: blur(4px);
+        }
+
+        .btn-yes {
+            background: linear-gradient(145deg, #ff4d6d, #ff1e4d);
+            padding: 14px 26px;
+            font-size: 22px;
+            z-index: 15;
+            box-shadow: 0 8px 0 #8a2f3f, 0 10px 22px #ff4d6d;
+            border: 2px solid #ffe6ec;
+        }
+
+        .btn-no {
+            background: rgba(75, 65, 75, 0.8);
+            backdrop-filter: blur(6px);
+            box-shadow: 0 8px 0 #3a2a32, 0 8px 20px rgba(0,0,0,0.5);
+            padding: 12px 22px;
+            font-size: 18px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.22s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+            z-index: 25;
+            border: 1.5px solid rgba(255, 200, 200, 0.5);
+            color: #ffdddd;
+            touch-action: manipulation;
+        }
+
+        .btn-no.hidden-no {
+            display: none !important;
+        }
+
+        /* ---------- Letter Pages ---------- */
+        .letter-box {
+            background: rgba(20, 15, 25, 0.75);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            padding: 28px 22px;
+            border-radius: 40px 16px 40px 16px;
+            box-shadow: 0 15px 30px rgba(0,0,0,0.6);
+            border: 1px solid rgba(255, 190, 210, 0.25);
+            width: 100%;
+            color: #ffeef2;
+            font-size: 17px;
+            line-height: 1.7;
+            max-height: 62vh;
+            overflow-y: auto;
+            margin-bottom: 18px;
+            font-weight: 500;
+            word-wrap: break-word;
+        }
+
+        .letter-box p {
+            margin-bottom: 16px;
+            text-shadow: 0 1px 4px rgba(0,0,0,0.5);
+        }
+
+        .nav-row {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        /* SMALLER NEXT BUTTON - SUBTLE AND CLEAN */
+        .next-btn {
+            background: rgba(255, 120, 140, 0.8);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: white;
+            padding: 8px 18px;
+            border-radius: 40px;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 0 #5a2a36, 0 4px 12px black;
+            transition: 0.2s;
+            margin: 6px 4px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        .prev-btn {
+            background: rgba(120, 100, 120, 0.6);
+            backdrop-filter: blur(10px);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 16px;
+            font-weight: 600;
+            box-shadow: 0 4px 0 #3a2a3a, 0 4px 12px black;
+            transition: 0.2s;
+            margin: 6px 4px;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .next-btn:active, .prev-btn:active, .btn-yes:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #4a1e2a;
+        }
+
+        /* ---------- MULTIMEDIA PAGE ---------- */
+        .multimedia-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            margin-top: 16px;
+            background: rgba(18, 12, 24, 0.65);
+            backdrop-filter: blur(16px);
+            padding: 20px 14px;
+            border-radius: 40px;
+            border: 1px solid rgba(255, 180, 200, 0.25);
+        }
+
+        .voice-message-area {
+            background: rgba(45, 30, 45, 0.7);
+            padding: 18px;
+            border-radius: 48px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 1px solid #ff99aacc;
+            backdrop-filter: blur(10px);
+        }
+
+        .play-voice-btn {
+            background: #b23b4b;
+            color: white;
+            border: none;
+            border-radius: 80px;
+            padding: 18px 32px;
+            font-size: 21px;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 14px;
+            box-shadow: 0 6px 0 #55222a;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+        }
+
+        .uploaded-picture {
+            width: 100%;
+            max-height: 200px;
+            object-fit: contain;
+            border-radius: 28px;
+            border: 4px solid rgba(255, 220, 240, 0.7);
+            margin-top: 18px;
+            background: #1f1420;
+            box-shadow: 0 8px 24px black;
+        }
+
+        .file-input-label {
+            background: rgba(200, 120, 140, 0.9);
+            backdrop-filter: blur(4px);
+            padding: 14px 28px;
+            border-radius: 50px;
+            color: white;
+            font-weight: 700;
+            margin-top: 18px;
+            display: inline-block;
+            border: 1.5px solid white;
+            box-shadow: 0 4px 10px black;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        i {
+            margin-right: 8px;
+        }
+
+        .music-note {
+            position: absolute;
+            bottom: 12px;
+            right: 24px;
+            color: rgba(255, 200, 220, 0.8);
+            font-size: 22px;
+            z-index: 50;
+            text-shadow: 0 0 10px magenta;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(30, 20, 30, 0.4);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #ff99aa;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LETTER INTRO SCREEN -->
+    <div id="introScreen" class="intro-screen">
+        <div class="envelope" id="envelope">
+            <div class="flap"></div>
+            <div class="letter-paper">
+                <p class="intro-text">
+                    pwede ba kitang iuwi... <br>
+                    <strong>este maging valentine?</strong>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating hearts container -->
+    <div id="heart-container" style="position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1;"></div>
+
+    <!-- MAIN PHONE CARD -->
+    <div class="phone-frame">
+        <div class="pages-container">
+            <!-- PAGE 1 : PROPOSAL -->
+            <div id="page1" class="page">
+                <div style="font-size: 44px; margin-bottom: 6px; text-shadow: 0 0 20px #ff7b9c;">🌙✨</div>
+                <div class="question-big">
+                    Pwede ba kitang maging valentine?
+                </div>
+
+                <div class="button-group" id="buttonGroup">
+                    <button class="btn btn-yes" id="yesBtn">YES 💖</button>
+                    <button class="btn btn-no" id="noBtn">NO</button>
+                </div>
+            </div>
+
+            <!-- PAGE 2: NEW LETTER PART 1 (Dear Wifey...) -->
+            <div id="page2" class="page">
+                <div class="letter-box" id="letterBox2"></div>
+                <div class="nav-row">
+                    <button class="prev-btn" onclick="goHome()">
+                        <i class="fas fa-home"></i> Homepage
+                    </button>
+                    <button class="next-btn" onclick="goToPage(3)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- PAGE 3: NEW LETTER PART 2 (continues) -->
+            <div id="page3" class="page">
+                <div class="letter-box" id="letterBox3"></div>
+                <div class="nav-row">
+                    <button class="prev-btn" onclick="goHome()">
+                        <i class="fas fa-home"></i> Homepage
+                    </button>
+                    <button class="next-btn" onclick="goToPage(4)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- PAGE 4: NEW LETTER PART 3 (final) -->
+            <div id="page4" class="page">
+                <div class="letter-box" id="letterBox4"></div>
+                <div class="nav-row">
+                    <button class="prev-btn" onclick="goHome()">
+                        <i class="fas fa-home"></i> Homepage
+                    </button>
+                    <button class="next-btn" onclick="goToPage(5)">Next <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- PAGE 5: VOICE + PICTURE -->
+            <div id="page5" class="page">
+                <div style="font-size: 34px; margin-bottom: 6px;">💿🎤</div>
+                <div class="letter-box" style="background: rgba(25, 15, 30, 0.7); max-height: 28vh;">
+                    <p style="font-weight: 700;">para sa'yo, mahal ko 💕</p>
+                    <p><i class="fas fa-headphones-alt"></i> pakinggan mo ang boses ko at picture</p>
+                </div>
+                
+                <div class="multimedia-section">
+                    <div class="voice-message-area">
+                        <div style="display: flex; align-items: center; gap: 16px; width: 100%; flex-wrap: wrap; justify-content: center;">
+                            <button id="playVoiceBtn" class="play-voice-btn">
+                                <i class="fas fa-play-circle"></i> I-play ang Voice
+                            </button>
+                            <span style="color:#ffc0cb; font-weight: 600;">💞 baby's voice</span>
+                        </div>
+                        <p style="font-size: 15px; margin-top: 12px; color: #ffcfd8;"><i class="fas fa-microphone-alt"></i> "Mahal kita, baby. — voice from my heart"</p>
+                    </div>
+
+                    <label for="photoUpload" class="file-input-label"><i class="fas fa-camera"></i> Mag-upload ng picture</label>
+                    <input type="file" id="photoUpload" accept="image/*" capture="environment" onchange="handleImageUpload(event)">
+                    <div id="imagePreviewContainer" style="width: 100%; margin-top: 12px; text-align: center;">
+                        <img id="uploadedImage" class="uploaded-picture" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='180' viewBox='0 0 200 180'%3E%3Crect width='200' height='180' fill='%232c1c28'/%3E%3Ctext x='35' y='100' font-size='16' fill='%23ffb6c1' font-family='Arial'%3E❤️ pindutin upload ❤️%3C/text%3E%3C/svg%3E" alt="Preview">
+                    </div>
+                </div>
+
+                <div class="nav-row" style="margin-top: 18px;">
+                    <button class="prev-btn" onclick="goHome()">
+                        <i class="fas fa-home"></i> Homepage
+                    </button>
+                    <button class="next-btn" onclick="goToPage(1)" style="background: #8a4f5a;">Ulit <i class="fas fa-redo-alt"></i></button>
+                </div>
+            </div>
+        </div>
+        <div class="music-note">
+            <i class="fas fa-music"></i>
+        </div>
+    </div>
+
+    <script>
+        // =======================================================
+        //  PROFESSIONAL UPGRADE: COMPLETE
+        //  ✅ HOMEPAGE BUTTONS — reset to envelope intro
+        //  ✅ SMALLER NEXT BUTTONS — subtle and clean
+        //  ✅ AUTO-NEXT PAGE — waits for ALL text to finish
+        //  ✅ ENVELOPE INTRO — romantic opening
+        //  ✅ NEW NO BUTTON BEHAVIOR — pleading texts + movement on click
+        //  ✅ GLOBAL VARIABLES — perfect reset every time
+        // =======================================================
+
+        // 🔥 STEP 1 — Global declarations (above everything)
+        let noBtn;
+        let yesBtn;
+        let noClickCount = 0;
+        let noMoveEnabled = true;
+
+        // ----------------------------------------------
+        // INTRO ENVELOPE OPEN
+        // ----------------------------------------------
+        const envelope = document.getElementById("envelope");
+        const introScreen = document.getElementById("introScreen");
+
+        envelope.addEventListener("click", function() {
+            envelope.classList.add("open");
+
+            setTimeout(() => {
+                introScreen.style.opacity = "0";
+                introScreen.style.transition = "opacity 0.8s ease";
+                setTimeout(() => {
+                    introScreen.style.display = "none";
+                    goToPage(1);
+                }, 800);
+            }, 1200);
+        });
+
+        // ----------------------------------------------
+        // GO HOME FUNCTION — reopens envelope, full reset
+        // ----------------------------------------------
+        function goHome() {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+
+            // Show intro screen again
+            introScreen.style.display = "flex";
+            introScreen.style.opacity = "1";
+
+            // Reset envelope animation
+            envelope.classList.remove("open");
+
+            // Reset NO button if needed
+            if (noBtn && !noBtn.classList.contains('hidden-no')) {
+                resetNoButton();
+            }
+
+            noMoveEnabled = true;
+        }
+
+        // ----------------------------------------------
+        // FLOATING HEARTS
+        // ----------------------------------------------
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('floating-heart');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDuration = (Math.random() * 6 + 8) + 's';
+            heart.style.fontSize = (Math.random() * 24 + 18) + 'px';
+            heart.style.opacity = Math.random() * 0.5 + 0.3;
+            document.getElementById('heart-container').appendChild(heart);
+            setTimeout(() => heart.remove(), 15000);
+        }
+        setInterval(createHeart, 500);
+        for(let i=0;i<12;i++) setTimeout(createHeart, i*200);
+
+        // ----------------------------------------------
+        // BACKGROUND MUSIC
+        // ----------------------------------------------
+        let audioElement;
+        function initMusic() {
+            audioElement = new Audio();
+            audioElement.src = "https://cdn.pixabay.com/download/audio/2022/02/22/audio_2215c1a0c6.mp3?filename=romantic-piano-125684.mp3";
+            audioElement.loop = true;
+            audioElement.volume = 0.35;
+            audioElement.autoplay = true;
+            let playPromise = audioElement.play();
+            if (playPromise !== undefined) {
+                playPromise.catch(() => {});
+            }
+        }
+        initMusic();
+
+        function enableMusicOnTouch() {
+            if (audioElement && audioElement.paused) {
+                audioElement.play().catch(e => {});
+            }
+        }
+        document.body.addEventListener('touchstart', function once() { enableMusicOnTouch(); }, { once: true });
+        document.body.addEventListener('click', function once() { enableMusicOnTouch(); }, { once: true });
+
+        // ----------------------------------------------
+        // ✅ NEW NO BUTTON BEHAVIOR (DOMContentLoaded)
+        // 🔥 STEP 2 — Modified to use global variables
+        // ----------------------------------------------
+        document.addEventListener("DOMContentLoaded", function() {
+            noBtn = document.getElementById("noBtn");
+            yesBtn = document.getElementById("yesBtn");
+
+            const noTexts = [
+                "no",
+                "are you sure?",
+                "really sure?",
+                "just say yes already",
+                "why you doing this 😭",
+                "last chance...",
+                "okay fine 😔"
+            ];
+
+            if (noBtn) {
+                noBtn.addEventListener("click", function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+
+                    noClickCount++;
+
+                    if (noClickCount < noTexts.length) {
+                        noBtn.textContent = noTexts[noClickCount];
+                    }
+
+                    // Make it move slightly
+                    const x = Math.random() * 200 - 100;
+                    const y = Math.random() * 200 - 100;
+
+                    noBtn.style.position = "relative";
+                    noBtn.style.left = x + "px";
+                    noBtn.style.top = y + "px";
+                    noBtn.style.transform = "none"; // remove scale
+                    noBtn.classList.remove('move-away'); // ensure class removed
+                });
+            }
+
+            if (yesBtn) {
+                yesBtn.addEventListener("click", function() {
+                    createConfetti();
+                    if (noBtn) noBtn.classList.add('hidden-no');
+                    noMoveEnabled = false;
+                    goToPage(2);
+                    enableMusicOnTouch();
+                });
+            }
+        });
+
+        // ----------------------------------------------
+        // ✅ FIXED RESET NO BUTTON
+        // 🔥 STEP 3 — Uses global noClickCount
+        // ----------------------------------------------
+        function resetNoButton() {
+            if (noBtn && !noBtn.classList.contains('hidden-no')) {
+                noBtn.style.position = 'relative';
+                noBtn.style.left = '';
+                noBtn.style.top = '';
+                noBtn.style.transform = '';
+                noBtn.classList.remove('move-away');
+                noBtn.textContent = "NO";
+                // ✅ Reset the global click count
+                noClickCount = 0;
+            }
+        }
+
+        // ----------------------------------------------
+        // CONFETTI FUNCTION
+        // ----------------------------------------------
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                const conf = document.createElement("div");
+                conf.style.position = "fixed";
+                conf.style.left = Math.random() * 100 + "vw";
+                conf.style.top = "50vh";
+                conf.style.width = Math.random() * 10 + 6 + "px";
+                conf.style.height = conf.style.width;
+                conf.style.background = `hsl(${Math.random() * 60 + 320}, 80%, 70%)`;
+                conf.style.borderRadius = "50%";
+                conf.style.zIndex = "9999";
+                conf.style.boxShadow = "0 0 12px #ff9eb5";
+                conf.style.animation = `confFall ${Math.random() * 1.5 + 1}s ease forwards`;
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 2500);
+            }
+        }
+
+        // ----------------------------------------------
+        // ✅ FIXED TYPEWRITER — PRESERVES HTML TAGS
+        // ✅ CALLS onComplete ONLY AFTER LAST CHARACTER
+        // ----------------------------------------------
+        function typeWriter(element, html, speed = 50, onComplete = null) {
+            element.innerHTML = "";
+
+            const tempDiv = document.createElement("div");
+            tempDiv.innerHTML = html;
+
+            const nodes = Array.from(tempDiv.childNodes);
+            let nodeIndex = 0;
+
+            function typeNextNode() {
+                if (nodeIndex >= nodes.length) {
+                    if (onComplete) onComplete();
+                    return;
+                }
+
+                const node = nodes[nodeIndex];
+
+                if (node.nodeType === 3) {
+                    typeText(node.textContent, element, speed, () => {
+                        nodeIndex++;
+                        typeNextNode();
+                    });
+                } else if (node.nodeType === 1) {
+                    const newElement = document.createElement(node.tagName);
+
+                    Array.from(node.attributes).forEach(attr => {
+                        newElement.setAttribute(attr.name, attr.value);
+                    });
+
+                    element.appendChild(newElement);
+
+                    typeText(node.textContent, newElement, speed, () => {
+                        nodeIndex++;
+                        typeNextNode();
+                    });
+                } else {
+                    nodeIndex++;
+                    typeNextNode();
+                }
+            }
+
+            typeNextNode();
+        }
+
+        function typeText(text, target, speed, callback) {
+            let i = 0;
+            function typing() {
+                if (i < text.length) {
+                    target.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(typing, speed);
+                } else {
+                    if (callback) callback();
+                }
+            }
+            typing();
+        }
+
+        // =======================================================
+        // ✅ NEW LETTER — "Dear Wifey" (split into 3 parts)
+        // =======================================================
+        const letter2HTML = `<p>Dear Wifey,</p>
+
+<p>Paano ko ba sisimulan..ahhhh...sigi ganto na lang..sasabihin ko lahat ng pumapasok sa isip ko while I am writing this letter..</p>
+
+<p>I hope na sa oras na binabasa mo 'to, nasa maayos ka na kalagayan..okay..sigi..</p>
+
+<p>'to na nga..</p>
+
+<p>unang una sa lahat..ginawa ko 'tong mensahe habang nakatingin ako sa litrato at nagkakape ako..</p>
+
+<p>'to yung unang una kong love letter na ginawa sa buong buhay ko..</p>
+
+<p>At sa edad kung 'to ..ikaw po yung kauna unahang GF ko.. At sana ikaw na rin po yung last..</p>
+
+<p>soo eto na nga..'lam mo nung una kitang makita..I was in a trance...like parang bumagal yung paligid...alam ko cringe to..</p>
+
+<p>Pero..I can't explain eh..</p>
+
+<p>It's like I fell in love automatically..I know that I am not supposed to.. since you were young and I am already on my 20's and dapat marunong akong mag control ng sarili that time...</p>
+
+<p>But I still give it a shot...</p>`;
+
+        const letter3HTML = `<p>Baby, alam kong alam mo na 'to pero sobrang torpe ko..</p>
+
+<p>Kahit kailan di pa ako umamin ng pagmamahal sa Kahit kaninong babae..</p>
+
+<p>nagkakacrush ako ...pero...whenever I like someone..I kept my distance from them..</p>
+
+<p>Parang distance attachment...I do this para mawala yung feeling ko na nararamdam ko sa isang tao..</p>
+
+<p>PERO...</p>
+
+<p>Nung ikaw na...</p>
+
+<p>Parang ano..</p>
+
+<p>parang....di ko makontrol sarili ko...</p>
+
+<p>yung tipong nung Nakita kita ...</p>
+
+<p>it's like my heart stop beating for a moment...</p>
+
+<p>yung parang ...I found my soulmate...</p>
+
+<p>I can't help it..pero sobrang nainlove ako sayo..</p>
+
+<p>until this day...</p>
+
+<p>'tong nararamdaman ko never faded....</p>
+
+<p>sa totoo lang...</p>
+
+<p>LUMALALA feeling ko sayo....</p>
+
+<p>I am controlling it as of the moment..</p>
+
+<p>I am even avoiding chatting you...</p>
+
+<p>Just to ensure that..I am not saying words that will disappoint you...</p>
+
+<p>I am very careful in everything now..</p>`;
+
+        const letter4HTML = `<p>I missed you that in a way ..I am always thinking of our future..</p>
+
+<p>I love you po always...</p>
+
+<p>stay understanding for me po....a</p>
+
+<p>I hope that you stay with me regardless of our future..</p>
+
+<p>One thing I can promise you ...</p>
+
+<p>I'll work hard..</p>
+
+<p>so hard..</p>
+
+<p>That someday we will have a place we can call home...</p>
+
+<p>para sa magiging family natin ...</p>
+
+<p>di kana mahihiya sakin...</p>
+
+<p>magiging mas honest ka na sa feelings mo..</p>
+
+<p>Like hindi ka na mag kekeep ng nararamdaman mo ...just to keep me happy..</p>
+
+<p>I don't want that..</p>
+
+<p>I love you because.. </p>
+
+<p>because...</p>
+
+<p>I want you to be happy..</p>
+
+<p>NOT ME...</p>
+
+<p>I would be happy if you are happy...</p>
+
+<p>sobrang importante ka sakin...</p>
+
+<p>alam mo yan..</p>
+
+<p>paano ba kita ma ikukumpara??</p>
+
+<p>sigi try ko..</p>
+
+<p>I can compare you sa sugar...parang ikaw po yung asukal sa mapait kung kape..</p>
+
+<p>you are the reason kung bakit may lasa ang timpla ng buhay ko ngayon..</p>
+
+<p>You are the reason kung bakit sobrang sarap mabuhay..</p>
+
+<p>Ikaw po yung dahilang kung bakit hinahanap hanap kita lagi..</p>
+
+<p>I missed you so much...</p>
+
+<p>I missed you in a way that I am always thinking of how can I impress you..</p>
+
+<p>I am nothing without you po..</p>
+
+<p>Baby ko..</p>
+
+<p>I love you till my death..</p>
+
+<p>Till a memory of you still exist in my head..</p>
+
+<p>I love you till a day where I can no longer remember you..</p>
+
+<p>I love you till a day my hear stops beating for you..</p>
+
+<p>I love you so much that I'll do everything I can do for you...</p>
+
+<p>I am obsessed for you..</p>
+
+<p>Akin ka lang ..okay???</p>
+
+<p>Baliw na baliw sayo - Raul your knight in shining armor..</p>`;
+
+        // ----------------------------------------------
+        // PAGE NAVIGATION + AUTO-NEXT TYPEWRITER
+        // ----------------------------------------------
+        function goToPage(pageNumber) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            const targetPage = document.getElementById('page'+pageNumber);
+            targetPage.classList.add('active');
+            
+            if (pageNumber === 1) {
+                if (noBtn && !noBtn.classList.contains('hidden-no')) {
+                    resetNoButton();
+                }
+                noMoveEnabled = true; 
+            } else {
+                noMoveEnabled = false;
+            }
+
+            // ✅ Auto-next triggers ONLY after ALL text is fully typed
+            if (pageNumber === 2) {
+                typeWriter(
+                    document.getElementById('letterBox2'),
+                    letter2HTML,
+                    50,
+                    () => goToPage(3)
+                );
+            }
+            if (pageNumber === 3) {
+                typeWriter(
+                    document.getElementById('letterBox3'),
+                    letter3HTML,
+                    50,
+                    () => goToPage(4)
+                );
+            }
+            if (pageNumber === 4) {
+                typeWriter(
+                    document.getElementById('letterBox4'),
+                    letter4HTML,
+                    50,
+                    () => goToPage(5)
+                );
+            }
+        }
+        window.goToPage = goToPage;
+        window.goHome = goHome;
+
+        // ----------------------------------------------
+        // VOICE MESSAGE
+        // ----------------------------------------------
+        function playVoiceMessage() {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const utterance = new SpeechSynthesisUtterance("Mahal ko, miss na miss na kita. happy valentine's!");
+                utterance.lang = 'fil-PH';
+                utterance.rate = 0.88;
+                utterance.pitch = 1.2;
+                window.speechSynthesis.speak(utterance);
+            } else {
+                alert("🎵 'Mahal kita baby'");
+            }
+        }
+        document.getElementById('playVoiceBtn').addEventListener('click', function(e) {
+            e.preventDefault();
+            playVoiceMessage();
+            enableMusicOnTouch();
+        });
+
+        // ----------------------------------------------
+        // IMAGE UPLOAD
+        // ----------------------------------------------
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('uploadedImage').src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        window.handleImageUpload = handleImageUpload;
+
+        // ----------------------------------------------
+        // INITIAL SETUP
+        // ----------------------------------------------
+        window.onload = function() {
+            if ('speechSynthesis' in window) speechSynthesis.getVoices();
+            document.getElementById('letterBox2').innerHTML = ''; 
+            document.getElementById('letterBox3').innerHTML = '';
+            document.getElementById('letterBox4').innerHTML = '';
+        };
+    </script>
+    
+    <!-- 📲 HOSTING GUIDE: 
+         1. Save as index.html
+         2. Drag to netlify.com/drop → get link
+         3. Send her the URL. 🚀
+    -->
+</body>
+</html>
